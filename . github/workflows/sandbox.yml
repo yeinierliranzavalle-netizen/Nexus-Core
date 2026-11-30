@@ -1,0 +1,47 @@
+name: Nexus-Core Sandbox
+
+on:
+  workflow_dispatch:
+    inputs:
+      codigo:
+        description: 'Código a ejecutar'
+        required: true
+        type: string
+      lenguaje:
+        description: 'Lenguaje (python, node, bash)'
+        required: true
+        default: 'python'
+        type: choice
+        options:
+          - python
+          - node
+          - bash
+
+jobs:
+  ejecutar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar Entorno
+        run: |
+          sudo apt-get update
+          # Aseguramos que python y node estén listos
+          sudo apt-get install -y python3 nodejs
+
+      - name: Ejecutar Código
+        env:
+          CODIGO: ${{ github.event.inputs.codigo }}
+          LENGUAJE: ${{ github.event.inputs.lenguaje }}
+        run: |
+          if [ "$LENGUAJE" = "python" ]; then
+            echo "$CODIGO" > script.py
+            python3 script.py
+          elif [ "$LENGUAJE" = "node" ]; then
+            echo "$CODIGO" > script.js
+            node script.js
+          elif [ "$LENGUAJE" = "bash" ]; then
+            echo "$CODIGO" > script.sh
+            chmod +x script.sh
+            ./script.sh
+          fi
